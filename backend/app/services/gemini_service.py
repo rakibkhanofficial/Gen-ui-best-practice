@@ -798,8 +798,9 @@ async def stream_agent_reasoning(
         if tool_name == "generate_planning_board":
             component_data["is_live_generating"] = True
 
-        # 4. Emit GenUI Component Payload
-        yield f"data: {json.dumps({'event': 'genui', 'tool': tool_name, 'data': component_data, 'sources': sources})}\n\n"
+        # 4. Emit GenUI + Google A2UI v0.9 Surface Payload
+        a2ui_payload = build_a2ui_surface(tool_name, component_data)
+        yield f"data: {json.dumps({'event': 'genui', 'tool': tool_name, 'data': component_data, 'a2ui': a2ui_payload, 'sources': sources})}\n\n"
 
         # 5. Stream descriptive text using Gemini or smart fallback
         if tool_name == "generate_code_snippet":

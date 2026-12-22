@@ -27,6 +27,7 @@ from app.services.excel_service import (
 )
 from app.services.silo_service import upload_to_silo, list_silo_objects, get_silo_stats
 from app.services.gemini_service import stream_agent_reasoning
+from app.services.a2ui_builder import build_a2ui_surface, handle_a2ui_user_action
 from app.services.db_service import init_db, save_uploaded_file, get_uploaded_file
 from app.agent.tools.operations_tool import execute_approved_action
 
@@ -641,6 +642,7 @@ async def chat_handler(payload: ChatRequest):
         return {
             "role": "assistant",
             "content": assistant_content,
+            "a2ui": build_a2ui_surface(tool_name, data),
             "tool_calls": [
                 {
                     "id": f"call_{tool_name}",
@@ -657,11 +659,30 @@ async def chat_handler(payload: ChatRequest):
         return {
             "role": "assistant",
             "content": (
-                "Hello! I am your **Generative UI Agent** powered by **CopilotKit & Google Antigravity SDK**.\n"
+                "Hello! I am your **Generative UI Agent** powered by **CopilotKit, Google A2UI v0.9 & Google Antigravity SDK**.\n"
                 "You can upload your own Excel sales data or test any of our interactive GenUI components!"
             ),
             "tool_calls": []
         }
+
+
+class A2UIActionRequest(BaseModel):
+    userAction: Dict[str, Any]
+
+
+@app.post("/api/a2ui/action")
+def a2ui_action_endpoint(payload: A2UIActionRequest):
+    """Handles bi-directional Google A2UI v0.9 userAction events and returns live surface patch messages."""
+    patch_messages, feedback = handle_a2ui_user_action(
+        user_action=payload.userAction,
+        approve_fn=execute_approved_action,
+    )
+    return {
+        "status": "ok",
+        "protocolVersion": "v0.9",
+        "feedback": feedback,
+        "messages": patch_messages,
+    }
 
 
 @app.post("/api/actions/approve")

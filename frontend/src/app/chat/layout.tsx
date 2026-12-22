@@ -7,6 +7,8 @@ import {
   FullPageChatSkeleton,
   FullPageEmptyChatSkeleton,
 } from "@/components/chat/ChatSessionSkeleton";
+import { genuiA2UICatalog } from "@/lib/a2ui/catalog";
+import { genuiA2UITheme } from "@/lib/a2ui/theme";
 
 export default function ChatLayout({
   children,
@@ -30,6 +32,10 @@ export default function ChatLayout({
       <CopilotKitProvider
         runtimeUrl="/api/copilotkit"
         publicApiKey={publicApiKey}
+        a2ui={{
+          catalog: genuiA2UICatalog,
+          theme: genuiA2UITheme,
+        }}
       >
         {children}
       </CopilotKitProvider>
