@@ -10,6 +10,9 @@ const copilotRuntime = new CopilotRuntime({
       model: "google/gemini-3.5-flash-lite",
     }),
   },
+  threads: {
+    access: "open",
+  },
   // Enable CopilotKit v2 A2UI middleware for declarative generative UI
   a2ui: {
     enabled: true,

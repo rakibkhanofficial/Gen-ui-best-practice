@@ -211,8 +211,13 @@ html.theme-transitioning svg {
 .a2ui-wrapper--basic .a2ui-surface-host button {
   border-radius: 0.625rem !important;
   font-size: 0.8125rem !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host button[style*="primary-color"],
+.a2ui-wrapper--basic .a2ui-surface-host button[style*="primary-color"] * {
+  color: #ffffff !important;
 }
 
 .a2ui-wrapper--basic .a2ui-surface-host button:hover:not(:disabled) {
@@ -243,6 +248,10 @@ html.theme-transitioning svg {
 
 .a2ui-wrapper--basic .a2ui-surface-host img {
   border-radius: 0.625rem;
+  background-color: #ffffff;
+  border: 1px solid var(--a2ui-color-border);
+  padding: 0.25rem;
+  flex-shrink: 0;
 }
 
 .a2ui-wrapper--basic .a2ui-surface-host hr {

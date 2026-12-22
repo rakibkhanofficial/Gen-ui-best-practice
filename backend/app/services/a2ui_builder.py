@@ -968,6 +968,31 @@ def _build_medicines_surface(surface_id: str, data: Dict[str, Any]) -> _SurfaceB
     return b
 
 
+def _resolve_agri_image_url(prod: Dict[str, Any]) -> str:
+    """Resolve an agricultural product to a verified local /images/agri/ asset."""
+    raw_url = _safe_str(prod.get("image_url"))
+    if raw_url.startswith("/images/agri/"):
+        return raw_url
+    name = _safe_str(prod.get("name")).lower()
+    if "flora" in name:
+        return "/images/agri/flora.jpg"
+    if "mix" in name:
+        return "/images/agri/acmix.jpg"
+    if "acamite" in name:
+        return "/images/agri/acamite.jpg"
+    if "bonemil" in name or "bone" in name:
+        return "/images/agri/bonemil.jpg"
+    if "trico" in name:
+        return "/images/agri/trico.jpg"
+    if "bioferti" in name:
+        return "/images/agri/bioferti.jpg"
+    if "aimcozim" in name:
+        return "/images/agri/aimcozim.jpg"
+    if "mustard" in name or "seed" in name or "dhan" in name or "hybrid" in name:
+        return "/images/agri/mustard.jpg"
+    return "/images/agri/flora.jpg"
+
+
 def _build_agri_surface(surface_id: str, data: Dict[str, Any]) -> _SurfaceBuilder:
     b = _SurfaceBuilder(surface_id, BASIC_CATALOG_ID)
     products = data.get("products") or []
@@ -976,14 +1001,23 @@ def _build_agri_surface(surface_id: str, data: Dict[str, Any]) -> _SurfaceBuilde
         "star",
         f"Agri Solutions: {_safe_str(data.get('category'), 'Crop Care')}",
         _safe_str(data.get("seasonal_advice")),
-        f"{len(products)} products",
+        f"{len(products)} items",
     )
     div = b.add("hdr_div", "Divider", axis="horizontal")
 
     item_ids: List[str] = []
     for i, prod in enumerate(products):
         p = f"agri_{i}"
-        c_children: List[str] = [
+        img_url = _resolve_agri_image_url(prod)
+        img_id = b.add(
+            f"{p}_img",
+            "Image",
+            url=img_url,
+            description=_safe_str(prod.get("name"), "ACI Agri Product"),
+            variant="smallFeature",
+            fit="contain",
+        )
+        info_children: List[str] = [
             b.add(
                 f"{p}_row",
                 "Row",
@@ -1013,7 +1047,7 @@ def _build_agri_surface(surface_id: str, data: Dict[str, Any]) -> _SurfaceBuilde
             ),
         ]
         if prod.get("ecom_link"):
-            c_children.append(
+            info_children.append(
                 b.button(
                     f"{p}_link",
                     "View Product Details",
@@ -1022,11 +1056,19 @@ def _build_agri_surface(surface_id: str, data: Dict[str, Any]) -> _SurfaceBuilde
                     variant="primary",
                 )
             )
+        info_col = b.add(f"{p}_info_col", "Column", children=info_children, align="stretch")
+        content_row = b.add(
+            f"{p}_content_row",
+            "Row",
+            children=[img_id, info_col],
+            align="center",
+            justify="start",
+        )
         item_ids.append(
             b.add(
                 f"{p}_card",
                 "Card",
-                child=b.add(f"{p}_col", "Column", children=c_children, align="stretch"),
+                child=content_row,
             )
         )
     lst = b.add("agri_list", "List", children=item_ids, direction="vertical")

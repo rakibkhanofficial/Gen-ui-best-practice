@@ -14,6 +14,7 @@ from app.agent.antigravity_agent import (
     route_intent_with_llm,
 )
 from app.services.excel_service import parse_sales_excel
+from app.services.a2ui_builder import build_a2ui_surface
 from app.agent.tools.document_tool import analyze_document, analyze_image
 
 logger = logging.getLogger("genui.gemini")

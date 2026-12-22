@@ -47,7 +47,27 @@ Return 3 to 5 realistic agricultural items with:
                 )
                 if response and response.text:
                     data = json.loads(response.text)
-                    return AgriProductSearchData(**data)
+                    parsed = AgriProductSearchData(**data)
+                    for item in parsed.products:
+                        if not item.image_url.startswith("/images/agri/"):
+                            n = item.name.lower()
+                            if "flora" in n:
+                                item.image_url = "/images/agri/flora.jpg"
+                            elif "mix" in n:
+                                item.image_url = "/images/agri/acmix.jpg"
+                            elif "acamite" in n:
+                                item.image_url = "/images/agri/acamite.jpg"
+                            elif "bonemil" in n or "bone" in n:
+                                item.image_url = "/images/agri/bonemil.jpg"
+                            elif "trico" in n:
+                                item.image_url = "/images/agri/trico.jpg"
+                            elif "bioferti" in n:
+                                item.image_url = "/images/agri/bioferti.jpg"
+                            elif "aimcozim" in n:
+                                item.image_url = "/images/agri/aimcozim.jpg"
+                            else:
+                                item.image_url = "/images/agri/mustard.jpg"
+                    return parsed
             except Exception as err:
                 logger.debug(f"Gemini agri products with {model_name} failed: {err}")
                 continue

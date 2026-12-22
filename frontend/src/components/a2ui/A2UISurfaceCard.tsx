@@ -5,6 +5,7 @@ import {
   A2UIProvider,
   A2UIRenderer,
   useA2UI,
+  useA2UIError,
   type A2UIClientEventMessage,
 } from "@copilotkit/a2ui-renderer";
 import {
@@ -42,6 +43,7 @@ function A2UISurfaceInner({
   clearPendingPatches,
 }: InnerSurfaceProps) {
   const { processMessages } = useA2UI();
+  const a2uiError = useA2UIError();
   const appliedRef = useRef<string>("");
 
   // Apply initial surface messages once per surfaceId + message count signature
@@ -68,20 +70,30 @@ function A2UISurfaceInner({
   ]);
 
   return (
-    <A2UIRenderer
-      surfaceId={payload.surfaceId}
-      className="a2ui-surface-host w-full"
-      loadingFallback={
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] animate-pulse text-xs text-slate-500">
-          Rendering A2UI surface…
+    <>
+      {a2uiError && (
+        <div
+          role="alert"
+          className="mb-2 p-3 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/30 text-xs text-rose-700 dark:text-rose-300"
+        >
+          A2UI surface error: {a2uiError}
         </div>
-      }
-      fallback={
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-xs text-slate-500">
-          Preparing A2UI surface…
-        </div>
-      }
-    />
+      )}
+      <A2UIRenderer
+        surfaceId={payload.surfaceId}
+        className="a2ui-surface-host w-full"
+        loadingFallback={
+          <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] animate-pulse text-xs text-slate-500">
+            Rendering A2UI surface…
+          </div>
+        }
+        fallback={
+          <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-xs text-slate-500">
+            Preparing A2UI surface…
+          </div>
+        }
+      />
+    </>
   );
 }
 
@@ -294,9 +306,13 @@ export function A2UISurfaceCard({
         </div>
       )}
 
-      {/* Official Google A2UI Surface Renderer */}
+      {/* Official Google A2UI Surface Renderer
+          Note: @copilotkit/a2ui-renderer's A2UIProvider only registers basicCatalogV1 (1.0)
+          alongside a custom v0.9 catalog, omitting basicCatalog (v0.9). When rendering a
+          Built-in Basic Catalog surface, omit `catalog` so basicCatalog v0.9 is registered. */}
       <A2UIProvider
-        catalog={catalog}
+        key={`${payload.surfaceId}:${isBasic ? "basic" : "hybrid"}`}
+        catalog={isBasic ? undefined : catalog}
         theme={genuiA2UITheme}
         onAction={handleAction}
       >
