@@ -76,6 +76,10 @@ import { HrisAttendanceCard } from "@/components/gen-ui/HrisAttendanceCard";
 import { InventoryPosCard } from "@/components/gen-ui/InventoryPosCard";
 import { ProductivityTelemetryCard } from "@/components/gen-ui/ProductivityTelemetryCard";
 
+// Official Google A2UI v0.9 Surface Renderer (@copilotkit/a2ui-renderer)
+import { A2UISurfaceCard } from "@/components/a2ui/A2UISurfaceCard";
+import type { A2UISurfacePayload } from "@/lib/a2ui/types";
+
 export interface AttachmentInfo {
   filename: string;
   filePath: string;
@@ -97,6 +101,7 @@ export interface MessageItem {
     tool: string;
     data: any;
   };
+  a2ui?: A2UISurfacePayload;
   attachment?: AttachmentInfo;
   timestamp: string;
 }
@@ -1189,6 +1194,7 @@ export function ChatContainer({ initialChatId }: ChatContainerProps) {
       let buffer = "";
       let accumulatedContent = "";
       let latestGenUI: any = null;
+      let latestA2UI: A2UISurfacePayload | null = null;
       let activeStage: AgentStage = "Thinking";
       let activeStageDetail = "Illuminating intent & evaluating tools with Antigravity Agent...";
       let activeSources: SearchSource[] = [];
@@ -1214,6 +1220,13 @@ export function ChatContainer({ initialChatId }: ChatContainerProps) {
             tool: parsed.tool || parsed.genui?.tool,
             data: parsed.data || parsed.genui?.data,
           };
+          if (parsed.a2ui && Array.isArray(parsed.a2ui.messages)) {
+            latestA2UI = parsed.a2ui as A2UISurfacePayload;
+          }
+        }
+
+        if (evt === "a2ui" && Array.isArray(parsed.messages)) {
+          latestA2UI = parsed as A2UISurfacePayload;
         }
 
         setMessages((prev) => {
@@ -1226,6 +1239,7 @@ export function ChatContainer({ initialChatId }: ChatContainerProps) {
                   stageDetail: activeStageDetail,
                   sources: activeSources,
                   genui: latestGenUI || msg.genui,
+                  a2ui: latestA2UI || msg.a2ui,
                 }
               : msg
           );
@@ -1717,15 +1731,26 @@ export function ChatContainer({ initialChatId }: ChatContainerProps) {
                           />
                         )}
 
-                        {/* 2. Generative UI Component */}
-                        {msg.genui && (
+                        {/* 2. Google A2UI Surface (built-in catalog or hybrid widget) */}
+                        {(msg.a2ui || msg.genui) && (
                           <motion.div
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.25 }}
                             className="my-2"
                           >
-                            {renderGenUIComponent(msg.genui, isStreaming && msgIdx === messages.length - 1)}
+                            {msg.a2ui ? (
+                              <A2UISurfaceCard
+                                payload={msg.a2ui}
+                                toolName={msg.genui?.tool}
+                                onTriggerQuery={(q: string) => handleSendMessage(q)}
+                              />
+                            ) : msg.genui ? (
+                              renderGenUIComponent(
+                                msg.genui,
+                                isStreaming && msgIdx === messages.length - 1
+                              )
+                            ) : null}
                           </motion.div>
                         )}
 

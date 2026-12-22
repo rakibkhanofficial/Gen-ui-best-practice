@@ -23,6 +23,12 @@
   --input: #f1f5f9;
   --ring: #2563eb;
   --radius: 0.75rem;
+  /* Google A2UI built-in catalog theme tokens */
+  --a2ui-color-surface: #ffffff;
+  --a2ui-color-border: #e2e8f0;
+  --a2ui-color-muted: #64748b;
+  --a2ui-color-error: #dc2626;
+  --a2ui-primary-color: #2563eb;
 }
 
 .dark {
@@ -45,6 +51,12 @@
   --border: #333538;
   --input: #1e1f20;
   --ring: #3b82f6;
+  /* Google A2UI built-in catalog theme tokens (dark mode) */
+  --a2ui-color-surface: #1e1f20;
+  --a2ui-color-border: rgba(255, 255, 255, 0.12);
+  --a2ui-color-muted: #9aa0a6;
+  --a2ui-color-error: #f87171;
+  --a2ui-primary-color: #3b82f6;
 }
 
 body {
@@ -167,3 +179,90 @@ html.theme-transitioning svg {
 .streamdown-content code {
   font-size: 0.875em;
 }
+
+/* Google A2UI Built-in & Hybrid Surface Styling */
+.a2ui-surface-host {
+  width: 100%;
+  font-family: inherit;
+  color: var(--foreground);
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host > div > div {
+  border: 1px solid var(--a2ui-color-border) !important;
+  border-radius: 1rem !important;
+  background-color: var(--a2ui-color-surface) !important;
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.06) !important;
+  padding: 1.125rem !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark .a2ui-wrapper--basic .a2ui-surface-host > div > div {
+  box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Hybrid surfaces let the inner specialized widget own its border/padding */
+.a2ui-wrapper--hybrid .a2ui-surface-host > div > div {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host button {
+  border-radius: 0.625rem !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host button:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host h1,
+.a2ui-wrapper--basic .a2ui-surface-host h2,
+.a2ui-wrapper--basic .a2ui-surface-host h3,
+.a2ui-wrapper--basic .a2ui-surface-host h4,
+.a2ui-wrapper--basic .a2ui-surface-host h5 {
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host input[type="text"],
+.a2ui-wrapper--basic .a2ui-surface-host textarea {
+  border-radius: 0.625rem !important;
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+  border-color: var(--a2ui-color-border) !important;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host img {
+  border-radius: 0.625rem;
+}
+
+.a2ui-wrapper--basic .a2ui-surface-host hr {
+  border-color: var(--a2ui-color-border);
+  margin: 0.5rem 0;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  color: var(--a2ui-primary-color);
+}
+
